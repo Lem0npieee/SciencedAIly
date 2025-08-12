@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciencedAIly - 系统初始化</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .init-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            color: #4f46e5;
+            margin-bottom: 20px;
+        }
+        .step {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: #f9fafb;
+        }
+        .step.completed {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+        .step.error {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+        button {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .message {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 500px;
+            overflow-y: auto;
+            text-align: left;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="init-container">
+        <h1>🚀 SciencedAIly 系统初始化</h1>
+        <p>欢迎使用 SciencedAIly！请按照以下步骤初始化系统：</p>
+        
+        <div class="step" id="step1">
+            <h3>第一步：初始化数据库</h3>
+            <p>创建所需的数据库表结构</p>
+            <button onclick="initDatabase()" id="initDbBtn">初始化数据库</button>
+            <div id="dbMessage"></div>
+        </div>
+        
+        <div class="step" id="step1_5">
+            <h3>第一步(补充)：更新用户表结构</h3>
+            <p>为用户表的bio字段设置个性签名默认值（如果是新安装可跳过此步骤）</p>
+            <button onclick="fixUserTable()" id="fixUserTableBtn" disabled>更新用户表</button>
+            <div id="userTableMessage"></div>
+        </div>
+        
+        <div class="step" id="step3">
+            <h3>第三步：准备文章配图</h3>
+            <p>请将文章配图放置在 <code>assets/images/</code> 目录下</p>
+            <div style="text-align: left; margin: 15px 0; padding: 15px; background: #f0f9ff; border-radius: 8px; border: 1px solid #0ea5e9;">
+                <h4 style="margin-top: 0; color: #0369a1;">📸 配图命名规则：</h4>
+                <ul style="margin: 10px 0;">
+                    <li><strong>image001.png</strong> - 对应 articles/article001.txt</li>
+                    <li><strong>image002.png</strong> - 对应 articles/article002.txt</li>
+                    <li><strong>image003.png</strong> - 对应 articles/article003.txt</li>
+                    <li>支持的格式：.jpg, .jpeg, .png, .gif, .webp</li>
+                </ul>
+                <p style="margin-bottom: 0; color: #0369a1;"><strong>注意：</strong> 配图文件名格式为 image + 三位数字编号 + 文件扩展名</p>
+            </div>
+            <div id="imageCheckResult" style="margin: 15px 0;"></div>
+            <button onclick="checkImages()" id="checkImagesBtn" disabled>检查配图文件</button>
+        </div>
+        
+        <div class="step" id="step4">
+            <h3>第四步：导入文章数据</h3>
+            <p>从 articles/ 目录下的 txt 文件导入文章数据（包含配图）</p>
+            <button id="insertArticlesBtn" disabled>导入文章数据</button>
+            <div id="articleMessage"></div>
+        </div>
+        
+        <div class="step" id="step5">
+            <h3>第五步：设置完成</h3>
+            <p>恭喜！SciencedAIly 已经准备就绪。</p>
+            <button id="goToSite" style="display: none;">访问网站</button>
+        </div>
+    </div>
+
+    <script>
+        async function initDatabase() {
+            const btn = document.getElementById('initDbBtn');
+            const message = document.getElementById('dbMessage');
+            
+            btn.disabled = true;
+            btn.textContent = '正在初始化...';
+            
+            try {
+                const response = await fetch('config/init_database.php');
+                const text = await response.text();
+                
+                if (response.ok && text.includes('✅')) {
+                    message.innerHTML = '<div class="message success">✅ 数据库初始化成功！</div>';
+                    document.getElementById('step1').classList.add('completed');
+                    document.getElementById('fixUserTableBtn').disabled = false;
+                } else {
+                    message.innerHTML = '<div class="message error">❌ 数据库初始化失败：' + text + '</div>';
+                }
+            } catch (error) {
+                message.innerHTML = '<div class="message error">❌ 请求失败：' + error.message + '</div>';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '初始化数据库';
+        }
+        
+        // 修复用户表结构
+        async function fixUserTable() {
+            const btn = document.getElementById('fixUserTableBtn');
+            const message = document.getElementById('userTableMessage');
+            
+            btn.disabled = true;
+            btn.textContent = '正在更新...';
+            
+            try {
+                const response = await fetch('config/fix_user_table.php');
+                const text = await response.text();
+                
+                if (response.ok && text.includes('✅')) {
+                    message.innerHTML = '<div class="message success">✅ 用户表更新成功！</div>';
+                    document.getElementById('step1_5').classList.add('completed');
+                    document.getElementById('checkImagesBtn').disabled = false;
+                } else {
+                    message.innerHTML = '<div class="message error">❌ 用户表更新失败：' + text + '</div>';
+                }
+            } catch (error) {
+                message.innerHTML = '<div class="message error">❌ 请求失败：' + error.message + '</div>';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '更新用户表';
+        }
+        
+        // 检查配图文件
+        async function checkImages() {
+            const btn = document.getElementById('checkImagesBtn');
+            const message = document.getElementById('imageCheckResult');
+            
+            btn.disabled = true;
+            btn.textContent = '正在检查...';
+            message.innerHTML = '<div class="message">正在检查配图文件...</div>';
+            
+            try {
+                const response = await fetch('config/check_images.php');
+                const text = await response.text();
+                
+                if (response.ok) {
+                    message.innerHTML = '<div class="message success">' + text + '</div>';
+                    document.getElementById('step3').classList.add('completed');
+                    document.getElementById('insertArticlesBtn').disabled = false;
+                } else {
+                    message.innerHTML = '<div class="message error">❌ 检查配图失败：' + text + '</div>';
+                }
+            } catch (error) {
+                message.innerHTML = '<div class="message error">❌ 检查配图时发生错误：' + error.message + '</div>';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '检查配图文件';
+        }
+        
+        // 导入文章数据
+        document.getElementById('insertArticlesBtn').addEventListener('click', async function() {
+            const message = document.getElementById('articleMessage');
+            const btn = this;
+            
+            btn.disabled = true;
+            btn.textContent = '正在导入...';
+            message.innerHTML = '<div class="message">正在从文件导入文章数据，请稍候...</div>';
+            
+            try {
+                const response = await fetch('config/import_articles.php');
+                const text = await response.text();
+                
+                if (response.ok) {
+                    // 显示完整的导入详细信息
+                    message.innerHTML = '<div class="message success">' + text + '</div>';
+                    document.getElementById('step4').classList.add('completed');
+                    document.getElementById('goToSite').style.display = 'inline-block';
+                } else {
+                    message.innerHTML = '<div class="message error">❌ 数据导入失败：' + text + '</div>';
+                }
+            } catch (error) {
+                message.innerHTML = '<div class="message error">❌ 网络错误：' + error.message + '</div>';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '导入文章数据';
+        });
+        
+        // 访问网站
+        document.getElementById('goToSite').addEventListener('click', function() {
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

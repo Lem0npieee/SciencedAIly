@@ -1,0 +1,63 @@
+# SciencedAIly 服务器配置文件
+
+# 允许对静态资源的HEAD请求
+<FilesMatch "\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$">
+    <RequireAll>
+        Require all granted
+    </RequireAll>
+    
+    # 设置正确的MIME类型
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, POST, HEAD, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+</FilesMatch>
+
+# CSS文件配置
+<FilesMatch "\.css$">
+    Header set Content-Type "text/css"
+    Header set Cache-Control "public, max-age=31536000"
+</FilesMatch>
+
+# JavaScript文件配置
+<FilesMatch "\.js$">
+    Header set Content-Type "application/javascript"
+    Header set Cache-Control "public, max-age=31536000"
+</FilesMatch>
+
+# PHP文件安全配置
+<FilesMatch "\.php$">
+    # 启用PHP
+    SetHandler application/x-httpd-php
+    
+    # 安全头
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+</FilesMatch>
+
+# 目录访问权限
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# 阻止访问敏感文件
+<FilesMatch "(\.htaccess|\.htpasswd|\.ini|\.log|\.sh|\.sql|\.bak)$">
+    Require all denied
+</FilesMatch>
+
+# 允许跨域请求（用于AJAX）
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, HEAD, OPTIONS, PUT, DELETE"
+Header always set Access-Control-Allow-Headers "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+
+# 处理预检请求
+RewriteEngine On
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ $1 [R=200,L]
+
+# URL重写规则（如果需要）
+RewriteEngine On
+RewriteBase /
+
+# 错误页面
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html

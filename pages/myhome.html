@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 - SciencedAIly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        // Tailwind配置
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#00f0ff',
+                        secondary: '#0066ff',
+                        dark: '#0a0e17',
+                        darker: '#05070a',
+                        light: '#e0f7ff'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px rgba(0, 240, 255, 0.5), 0 0 10px rgba(0, 240, 255, 0.3)' },
+                            '100%': { boxShadow: '0 0 10px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.5), 0 0 30px rgba(0, 240, 255, 0.3)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-glow {
+                text-shadow: 0 0 10px rgba(0, 240, 255, 0.7), 0 0 20px rgba(0, 240, 255, 0.5);
+            }
+            .line-clamp-2 {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+                line-clamp: 2;
+            }
+            .bg-grid {
+                background-size: 40px 40px;
+                background-image:
+                    linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            }
+            .glass {
+                background: rgba(10, 14, 23, 0.7);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(0, 240, 255, 0.1);
+            }
+            .btn-glow {
+                box-shadow: 0 0 5px rgba(0, 240, 255, 0.5), 0 0 10px rgba(0, 240, 255, 0.3);
+                transition: all 0.3s ease;
+            }
+            .btn-glow:hover {
+                box-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.5), 0 0 30px rgba(0, 240, 255, 0.3);
+                transform: translateY(-2px);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 240, 255, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-gray-100 overflow-x-hidden">
+    <!-- 粒子背景容器 -->
+    <div class="fixed inset-0 z-0 bg-darker bg-grid" id="particles-js"></div>
+    
+    <!-- 个人主页 -->
+    <div class="min-h-screen">
+        <!-- 导航栏 -->
+        <header class="sticky top-0 z-50 glass">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Logo和返回按钮 -->
+                    <div class="flex items-center space-x-4">
+                        <button class="text-primary hover:text-primary/80 transition-colors" id="back-from-profile">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background-color: #00f0ff;">
+                                <img src="../assets/images/pure_logo.png" alt="SciencedAIly Logo" class="w-6 h-6 object-contain" />
+                            </div>
+                            <span class="text-sm font-bold text-white">SciencedAIly</span>
+                        </div>
+                    </div>
+                    <!-- 用户区域 -->
+                    <div class="flex items-center space-x-4">
+                        <!-- 用户菜单 -->
+                        <div class="relative group" id="user-menu">
+                            <button class="flex items-center space-x-2 focus:outline-none" id="user-menu-btn">
+                                <img alt="用户头像" class="w-8 h-8 rounded-full object-cover border-2 border-primary/50" 
+                                     src="https://design.gemcoder.com/staticResource/echoAiSystemImages/77d2103f616347afab45928b212c5ddb.png" />
+                                <span class="hidden md:inline text-sm font-medium" id="username-display">用户名</span>
+                                <i class="fas fa-chevron-down text-xs text-primary/70"></i>
+                            </button>
+                            <!-- 用户下拉菜单 -->
+                            <div class="absolute right-0 mt-2 w-48 glass rounded-lg shadow-lg py-2 hidden z-50" id="user-dropdown">
+                                <a class="block px-4 py-2 text-sm text-gray-300 hover:bg-primary/10 hover:text-primary transition-colors" href="javascript:void(0);" id="profile-link">
+                                    <i class="fas fa-user mr-2"></i>个人主页
+                                </a>
+                                <div class="border-t border-primary/20 my-1"></div>
+                                <a class="block px-4 py-2 text-sm text-gray-300 hover:bg-primary/10 hover:text-primary transition-colors" href="javascript:void(0);" id="logout-btn">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>退出登录
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 个人主页内容 -->
+        <main class="container mx-auto px-4 py-8">
+            <!-- 个人资料头部 -->
+            <div class="glass rounded-2xl p-6 md:p-8 mb-8" id="profile-view">
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+                    <!-- 头像区域 -->
+                    <div class="relative">
+                        <div class="inline-block p-1 bg-gradient-to-r from-primary to-primary/50 rounded-full">
+                            <div class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-darker flex items-center justify-center overflow-hidden">
+                                <img id="profile-avatar" alt="用户头像" class="w-full h-full object-cover" 
+                                     src="https://design.gemcoder.com/staticResource/echoAiSystemImages/22d0acb70527c91018c1b74febd92227.png" />
+                            </div>
+                        </div>
+                        <button id="edit-avatar-btn" class="absolute bottom-0 right-0 bg-primary rounded-full p-2 shadow-lg hover:bg-primary/90 transition-colors">
+                            <i class="fas fa-camera text-darker"></i>
+                        </button>
+                        <input id="avatar-input" type="file" accept="image/*" class="hidden" />
+                    </div>
+                    <!-- 用户信息 -->
+                    <div class="flex-1 text-center md:text-left">
+                        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-2">
+                            <h1 id="profile-name" class="text-2xl md:text-3xl font-bold text-white">用户名</h1>
+                            <button id="edit-profile-btn" class="px-4 py-2 border border-primary/30 rounded-lg hover:bg-primary/10 transition-colors inline-flex items-center text-sm">
+                                <i class="fas fa-user-edit mr-2 text-primary"></i>编辑资料
+                            </button>
+                        </div>
+                        <p id="profile-bio" class="text-primary/80 text-sm italic mb-6 max-w-2xl mx-auto md:mx-0">
+                            "探索科学的奇妙世界。"
+                        </p>
+                        <!-- 统计数据 -->
+                        <div class="grid grid-cols-3 gap-4 max-w-md mx-auto md:mx-0" id="user-stats">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-white" id="collections-count">0</div>
+                                <div class="text-sm text-gray-400">收藏文章</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-white" id="comments-count">0</div>
+                                <div class="text-sm text-gray-400">发表评论</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-white" id="likes-count">0</div>
+                                <div class="text-sm text-gray-400">获得点赞</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资料编辑表单 (默认隐藏) -->
+            <div id="profile-edit-form" class="glass rounded-2xl p-6 md:p-8 mb-8 hidden">
+                <h2 class="text-xl font-bold mb-6 flex items-center">
+                    <span class="text-primary mr-2">
+                        <i class="fas fa-user-edit"></i>
+                    </span>
+                    编辑个人资料
+                </h2>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1" for="edit-name">用户名</label>
+                        <input id="edit-name" class="w-full px-4 py-3 bg-darker border border-primary/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" type="text" value="用户名" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1" for="edit-bio">个性签名</label>
+                        <input id="edit-bio" class="w-full px-4 py-3 bg-darker border border-primary/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors" type="text" placeholder="探索科学的奇妙世界。" maxlength="200" />
+                        <p class="text-xs text-gray-500 mt-1">最多200个字符</p>
+                    </div>
+                    <div class="flex justify-end space-x-4 pt-4 border-t border-gray-800">
+                        <button id="cancel-edit-btn" class="px-6 py-2 border border-gray-700 rounded-lg hover:bg-gray-800 transition-colors">取消</button>
+                        <button id="save-profile-btn" class="px-6 py-2 bg-primary text-darker font-semibold rounded-lg btn-glow hover:bg-primary/90 transition-colors">保存更改</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 左侧：阅读统计 -->
+                <div class="lg:col-span-1 space-y-8">
+                    <div class="glass rounded-2xl p-6">
+                        <h2 class="text-xl font-bold mb-6 flex items-center">
+                            <span class="text-primary mr-2">
+                                <i class="fas fa-chart-pie"></i>
+                            </span>
+                            阅读统计
+                        </h2>
+                        <div class="h-64">
+                            <canvas id="reading-stats-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl p-6">
+                        <h2 class="text-xl font-bold mb-6 flex items-center">
+                            <span class="text-primary mr-2">
+                                <i class="fas fa-fire"></i>
+                            </span>
+                            阅读活跃度
+                        </h2>
+                        <div class="h-40">
+                            <canvas id="activity-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：收藏和历史 -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- 收藏文章 -->
+                    <div class="glass rounded-2xl overflow-hidden">
+                        <div class="p-6 border-b border-gray-800">
+                            <h2 class="text-xl font-bold flex items-center">
+                                <span class="text-primary mr-2">
+                                    <i class="fas fa-bookmark"></i>
+                                </span>
+                                收藏文章
+                            </h2>
+                        </div>
+                        <div id="bookmarks-container">
+                            <!-- 收藏文章列表将在这里动态加载 -->
+                            <div class="flex items-center justify-center py-12" id="bookmarks-loading">
+                                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mr-3"></div>
+                                <span class="text-gray-400">正在加载收藏...</span>
+                            </div>
+                        </div>
+                        <div class="p-4 text-center border-t border-gray-800">
+                            <button class="text-primary hover:text-primary/80 transition-colors text-sm">
+                                查看全部收藏
+                                <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 阅读历史 -->
+                    <div class="glass rounded-2xl overflow-hidden">
+                        <div class="p-6 border-b border-gray-800">
+                            <h2 class="text-xl font-bold flex items-center">
+                                <span class="text-primary mr-2">
+                                    <i class="fas fa-history"></i>
+                                </span>
+                                阅读历史
+                            </h2>
+                        </div>
+                        <div id="history-container">
+                            <!-- 阅读历史将在这里动态加载 -->
+                            <div class="flex items-center justify-center py-12" id="history-loading">
+                                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mr-3"></div>
+                                <span class="text-gray-400">正在加载历史...</span>
+                            </div>
+                        </div>
+                        <div class="p-4 text-center border-t border-gray-800">
+                            <button class="text-primary hover:text-primary/80 transition-colors text-sm">
+                                查看全部历史
+                                <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="glass border-t border-primary/10 mt-12">
+            <div class="container mx-auto px-4 py-8">
+                <div class="text-center text-gray-400 text-sm">
+                    © 2023 SciencedAIly. 保留所有权利。
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function _instanceof3(left, right) { if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) { return !!right[Symbol.hasInstance](left); } else { return left instanceof right; } }
+        function _instanceof2(left, right) {
+            if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) {
+                return !!right[Symbol.hasInstance](left);
+            } else {
+                return _instanceof3(left, right);
+            }
+        }
+        function _instanceof(left, right) {
+            if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) {
+                return !!right[Symbol.hasInstance](left);
+            } else {
+                return _instanceof2(left, right);
+            }
+        }
+        function _typeof(o) {
+            "@babel/helpers - typeof";
+            return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) {
+                return typeof o;
+            } : function (o) {
+                return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+            }, _typeof(o);
+        }
+        function _classCallCheck(instance, Constructor) {
+            if (!_instanceof(instance, Constructor)) {
+                throw new TypeError("Cannot call a class as a function");
+            }
+        }
+        function _defineProperties(target, props) {
+            for (var i = 0; i < props.length; i++) {
+                var descriptor = props[i];
+                descriptor.enumerable = descriptor.enumerable || false;
+                descriptor.configurable = true;
+                if ("value" in descriptor) descriptor.writable = true;
+                Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor);
+            }
+        }
+        function _createClass(Constructor, protoProps, staticProps) {
+            if (protoProps) _defineProperties(Constructor.prototype, protoProps);
+            if (staticProps) _defineProperties(Constructor, staticProps);
+            Object.defineProperty(Constructor, "prototype", {
+                writable: false
+            });
+            return Constructor;
+        }
+        function _toPropertyKey(t) {
+            var i = _toPrimitive(t, "string");
+            return "symbol" == _typeof(i) ? i : String(i);
+        }
+        function _toPrimitive(t, r) {
+            if ("object" != _typeof(t) || !t) return t;
+            var e = t[Symbol.toPrimitive];
+            if (void 0 !== e) {
+                var i = e.call(t, r || "default");
+                if ("object" != _typeof(i)) return i;
+                throw new TypeError("@@toPrimitive must return a primitive value.");
+            }
+            return ("string" === r ? String : Number)(t);
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function () {
+            // 创建粒子背景
+            createParticleBackground();
+
+            // 检查登录状态
+            checkLoginStatus();
+
+            // 加载用户数据
+            loadUserProfile();
+            loadUserBookmarks();
+            loadUserHistory();
+            // loadUserStats(); // 移除重复调用，因为initProfileCharts会处理统计数据
+
+            // 初始化图表（包含统计数据加载）
+            initProfileCharts();
+
+            // 绑定事件监听器
+            bindEventListeners();
+        });
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            fetch('../api/check_login.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        document.getElementById('username-display').textContent = data.username;
+                        document.getElementById('profile-name').textContent = data.username;
+                        document.getElementById('edit-name').value = data.username;
+                    } else {
+                        // 未登录，跳转到登录页
+                        window.location.href = '../login.html';
+                    }
+                })
+                .catch(error => {
+                    console.error('检查登录状态失败:', error);
+                    window.location.href = '../login.html';
+                });
+        }
+
+        // 加载用户资料
+        function loadUserProfile() {
+            fetch('../api/get_user_info.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.user) {
+                        // 更新页面显示
+                        document.getElementById('profile-name').textContent = data.user.username;
+                        document.getElementById('username-display').textContent = data.user.username;
+                        document.getElementById('profile-bio').textContent = '"' + (data.user.bio || '探索科学的奇妙世界。') + '"';
+                        
+                        // 更新编辑表单的默认值
+                        document.getElementById('edit-name').value = data.user.username;
+                        document.getElementById('edit-bio').value = data.user.bio || '探索科学的奇妙世界。';
+                        
+                        // 更新头像
+                        var profileAvatar = document.getElementById('profile-avatar');
+                        var navAvatar = document.querySelector('#user-menu-btn img');
+                        
+                        if (data.user.avatar && data.user.avatar.trim() !== '') {
+                            // 检查是否是完整URL
+                            var avatarPath;
+                            if (data.user.avatar.startsWith('http')) {
+                                avatarPath = data.user.avatar;
+                            } else {
+                                // 对于相对路径，从pages目录需要添加../
+                                avatarPath = '../' + data.user.avatar;
+                            }
+                            profileAvatar.src = avatarPath;
+                            if (navAvatar) {
+                                navAvatar.src = avatarPath;
+                            }
+                        } else {
+                            // 设置默认头像
+                            var defaultAvatar = 'https://design.gemcoder.com/staticResource/echoAiSystemImages/22d0acb70527c91018c1b74febd92227.png';
+                            profileAvatar.src = defaultAvatar;
+                            if (navAvatar) {
+                                navAvatar.src = defaultAvatar;
+                            }
+                        }
+                        
+                        // 更新统计数据
+                        if (data.stats) {
+                            document.getElementById('collections-count').textContent = data.stats.collections;
+                            document.getElementById('comments-count').textContent = data.stats.comments;
+                            document.getElementById('likes-count').textContent = data.stats.likes;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('加载用户资料失败:', error);
+                });
+        }
+
+        // 加载用户收藏
+        function loadUserBookmarks() {
+            fetch('../api/get_user_collections.php')
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            console.error('API错误响应:', text);
+                            throw new Error(`HTTP ${response.status}: ${text}`);
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('收藏API返回:', data);
+                    hideBookmarksLoading();
+                    if (data.success && data.collections && data.collections.length > 0) {
+                        displayBookmarks(data.collections);
+                    } else if (data.success) {
+                        showNoBookmarks();
+                    } else {
+                        throw new Error(data.error || '未知错误');
+                    }
+                })
+                .catch(error => {
+                    console.error('加载收藏文章失败:', error);
+                    hideBookmarksLoading();
+                    showBookmarksError();
+                });
+        }
+
+        // 加载用户历史
+        function loadUserHistory() {
+            fetch('../api/get_user_history.php')
+                .then(response => response.json())
+                .then(data => {
+                    hideHistoryLoading();
+                    if (data.success) {
+                        if (data.history && data.history.length > 0) {
+                            displayHistory(data.history);
+                        } else {
+                            showNoHistory();
+                        }
+                    } else {
+                        console.error('获取阅读历史失败:', data.error);
+                        showNoHistory();
+                    }
+                })
+                .catch(error => {
+                    console.error('获取阅读历史失败:', error);
+                    hideHistoryLoading();
+                    showNoHistory();
+                });
+        }
+
+        // 加载用户统计数据
+        function loadUserStats() {
+            // 调用新的阅读统计API并更新图表
+            loadAndRenderCharts();
+        }
+
+        // 隐藏收藏加载状态
+        function hideBookmarksLoading() {
+            var loading = document.getElementById('bookmarks-loading');
+            if (loading) {
+                loading.style.display = 'none';
+            }
+        }
+
+        // 显示无收藏状态
+        function showNoBookmarks() {
+            var container = document.getElementById('bookmarks-container');
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-12 text-center">
+                    <i class="fas fa-bookmark text-4xl mb-4 text-gray-500"></i>
+                    <h3 class="text-lg font-medium text-white mb-2">暂无收藏</h3>
+                    <p class="text-gray-400">收藏一些有趣的文章吧！</p>
+                </div>
+            `;
+        }
+
+        // 显示收藏文章列表
+        function displayBookmarks(collections) {
+            var container = document.getElementById('bookmarks-container');
+            var html = '';
+            
+            collections.forEach(article => {
+                const publishDate = new Date(article.publish_date).toLocaleDateString('zh-CN');
+                html += `
+                    <div class="border-b border-gray-800 last:border-b-0">
+                        <a href="../pages/article.html?id=${article.id}" class="block p-6 hover:bg-gray-800/50 transition-colors">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="text-lg font-semibold text-white hover:text-primary transition-colors leading-tight">${article.title}</h3>
+                                <span class="text-xs text-gray-500 ml-4 whitespace-nowrap">${publishDate}</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-3 line-clamp-2">${article.summary}</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                    <span class="bg-primary/20 text-primary px-2 py-1 rounded">${article.category}</span>
+                                    <span><i class="fas fa-eye mr-1"></i>${article.views_count}</span>
+                                    <span><i class="fas fa-heart mr-1"></i>${article.likes_count}</span>
+                                    <span><i class="fas fa-bookmark mr-1"></i>${article.collections_count}</span>
+                                </div>
+                                <button onclick="uncollectArticle(${article.id}, event)" class="text-red-400 hover:text-red-300 transition-colors">
+                                    <i class="fas fa-trash text-sm"></i>
+                                </button>
+                            </div>
+                        </a>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // 显示收藏加载错误
+        function showBookmarksError() {
+            var container = document.getElementById('bookmarks-container');
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-12 text-center">
+                    <i class="fas fa-exclamation-triangle text-4xl mb-4 text-red-500"></i>
+                    <h3 class="text-lg font-medium text-white mb-2">加载失败</h3>
+                    <p class="text-gray-400 mb-4">无法加载收藏文章，请稍后重试</p>
+                    <button onclick="loadUserBookmarks()" class="px-4 py-2 bg-primary text-darker rounded-lg hover:bg-primary/90 transition-colors">
+                        重新加载
+                    </button>
+                </div>
+            `;
+        }
+
+        // 取消收藏文章
+        function uncollectArticle(articleId, event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            if (!confirm('确定要取消收藏这篇文章吗？')) {
+                return;
+            }
+            
+            fetch('../api/toggle_collect.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    article_id: articleId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 重新加载收藏列表
+                    loadUserBookmarks();
+                    // 显示成功提示
+                    showMessage('已取消收藏', 'success');
+                } else {
+                    showMessage(data.error || '操作失败', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('取消收藏失败:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            });
+        }
+
+        // 显示消息提示
+        function showMessage(message, type = 'info') {
+            // 创建消息元素
+            var messageEl = document.createElement('div');
+            messageEl.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-600 text-white' :
+                type === 'error' ? 'bg-red-600 text-white' :
+                'bg-blue-600 text-white'
+            }`;
+            messageEl.textContent = message;
+            
+            document.body.appendChild(messageEl);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                if (messageEl.parentNode) {
+                    messageEl.parentNode.removeChild(messageEl);
+                }
+            }, 3000);
+        }
+
+        // 隐藏历史加载状态
+        function hideHistoryLoading() {
+            var loading = document.getElementById('history-loading');
+            if (loading) {
+                loading.style.display = 'none';
+            }
+        }
+
+        // 显示无历史状态
+        function showNoHistory() {
+            var container = document.getElementById('history-container');
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-12 text-center">
+                    <i class="fas fa-history text-4xl mb-4 text-gray-500"></i>
+                    <h3 class="text-lg font-medium text-white mb-2">暂无阅读历史</h3>
+                    <p class="text-gray-400">开始探索科学世界吧！</p>
+                </div>
+            `;
+        }
+
+        // 显示阅读历史列表
+        function displayHistory(history) {
+            var container = document.getElementById('history-container');
+            var html = '';
+            
+            history.forEach(article => {
+                const publishDate = new Date(article.publish_date).toLocaleDateString('zh-CN');
+                html += `
+                    <div class="p-4 border-b border-gray-800 hover:bg-gray-800/30 transition-colors cursor-pointer" onclick="window.open('../pages/article.html?id=${article.id}', '_blank')">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1 pr-4">
+                                <h3 class="text-white font-medium mb-2 line-clamp-2">${article.title}</h3>
+                                <p class="text-gray-400 text-sm mb-2 line-clamp-2">${article.abstract}</p>
+                                <div class="flex items-center text-xs text-gray-500 space-x-4">
+                                    <span class="flex items-center">
+                                        <i class="fas fa-tag mr-1"></i>
+                                        ${article.category}
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fas fa-calendar mr-1"></i>
+                                        ${publishDate}
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fas fa-eye mr-1"></i>
+                                        阅读了 ${article.view_count} 次
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-gray-600">
+                                <i class="fas fa-chevron-right text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // 绑定事件监听器
+        function bindEventListeners() {
+            // 返回主页
+            var backFromProfile = document.getElementById('back-from-profile');
+            if (backFromProfile) {
+                backFromProfile.addEventListener('click', function () {
+                    window.location.href = '../index.html';
+                });
+            }
+
+            // 用户菜单下拉
+            var userMenuBtn = document.getElementById('user-menu-btn');
+            var userDropdown = document.getElementById('user-dropdown');
+            if (userMenuBtn && userDropdown) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('hidden');
+                });
+
+                document.addEventListener('click', function() {
+                    userDropdown.classList.add('hidden');
+                });
+            }
+
+            // 退出登录
+            var logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+
+            // 个人主页链接（实际上在个人主页中点击应该刷新页面或什么都不做）
+            var profileLink = document.getElementById('profile-link');
+            if (profileLink) {
+                profileLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 在个人主页中点击个人主页，可以刷新页面或什么都不做
+                    window.location.reload();
+                });
+            }
+
+            // 编辑资料相关事件
+            bindProfileEditEvents();
+
+            // 头像上传事件
+            bindAvatarUploadEvents();
+        }
+
+        // 绑定资料编辑事件
+        function bindProfileEditEvents() {
+            var editProfileBtn = document.getElementById('edit-profile-btn');
+            var cancelEditBtn = document.getElementById('cancel-edit-btn');
+            var saveProfileBtn = document.getElementById('save-profile-btn');
+            var profileView = document.getElementById('profile-view');
+            var profileEditForm = document.getElementById('profile-edit-form');
+
+            if (editProfileBtn && profileView && profileEditForm) {
+                editProfileBtn.addEventListener('click', function () {
+                    profileView.classList.add('hidden');
+                    profileEditForm.classList.remove('hidden');
+                });
+            }
+
+            if (cancelEditBtn) {
+                cancelEditBtn.addEventListener('click', function () {
+                    profileEditForm.classList.add('hidden');
+                    profileView.classList.remove('hidden');
+                });
+            }
+
+            if (saveProfileBtn) {
+                saveProfileBtn.addEventListener('click', function () {
+                    saveProfile();
+                });
+            }
+        }
+
+        // 绑定头像上传事件
+        function bindAvatarUploadEvents() {
+            var editAvatarBtn = document.getElementById('edit-avatar-btn');
+            var avatarInput = document.getElementById('avatar-input');
+            var profileAvatar = document.getElementById('profile-avatar');
+
+            if (editAvatarBtn && avatarInput) {
+                editAvatarBtn.addEventListener('click', function () {
+                    avatarInput.click();
+                });
+
+                avatarInput.addEventListener('change', function (e) {
+                    var file = e.target.files[0];
+                    if (file) {
+                        // 验证文件类型
+                        var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                        if (!allowedTypes.includes(file.type)) {
+                            alert('只支持JPG、PNG、GIF、WebP格式的图片');
+                            return;
+                        }
+                        
+                        // 验证文件大小（2MB）
+                        if (file.size > 2 * 1024 * 1024) {
+                            alert('头像文件大小不能超过2MB');
+                            return;
+                        }
+                        
+                        // 显示上传预览
+                        var reader = new FileReader();
+                        reader.onload = function (event) {
+                            profileAvatar.src = event.target.result;
+                            var navAvatar = document.querySelector('#user-menu-btn img');
+                            if (navAvatar) {
+                                navAvatar.src = event.target.result;
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                        
+                        // 上传到服务器
+                        uploadAvatar(file);
+                    }
+                });
+            }
+        }
+
+        // 上传头像到服务器
+        function uploadAvatar(file) {
+            var formData = new FormData();
+            formData.append('avatar', file);
+            
+            // 显示上传状态
+            var uploadStatus = document.createElement('div');
+            uploadStatus.id = 'upload-status';
+            uploadStatus.className = 'fixed top-4 right-4 bg-dark border border-primary/30 rounded-lg p-4 z-50';
+            uploadStatus.innerHTML = '<div class="text-primary">正在上传头像...</div>';
+            document.body.appendChild(uploadStatus);
+            
+            fetch('../api/upload_avatar.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    uploadStatus.innerHTML = '<div class="text-green-500">头像上传成功！</div>';
+                    // 更新头像显示路径
+                    var avatarPath = '../' + data.avatar_url;
+                    document.getElementById('profile-avatar').src = avatarPath;
+                    var navAvatar = document.querySelector('#user-menu-btn img');
+                    if (navAvatar) {
+                        navAvatar.src = avatarPath;
+                    }
+                } else {
+                    uploadStatus.innerHTML = '<div class="text-red-500">上传失败: ' + (data.error || '未知错误') + '</div>';
+                    // 恢复默认头像
+                    loadUserProfile();
+                }
+            })
+            .catch(error => {
+                console.error('头像上传失败:', error);
+                uploadStatus.innerHTML = '<div class="text-red-500">上传时发生错误，请稍后重试</div>';
+                // 恢复默认头像
+                loadUserProfile();
+            })
+            .finally(() => {
+                // 3秒后移除状态提示
+                setTimeout(() => {
+                    if (document.getElementById('upload-status')) {
+                        document.body.removeChild(uploadStatus);
+                    }
+                }, 3000);
+            });
+        }
+
+        // 保存资料
+        function saveProfile() {
+            var newName = document.getElementById('edit-name').value.trim();
+            var newBio = document.getElementById('edit-bio').value.trim();
+            var saveBtn = document.getElementById('save-profile-btn');
+
+            // 基本验证
+            if (!newName) {
+                alert('用户名不能为空');
+                return;
+            }
+
+            if (newName.length < 3 || newName.length > 20) {
+                alert('用户名长度必须在3-20个字符之间');
+                return;
+            }
+
+            if (newBio.length > 200) {
+                alert('个性签名不能超过200个字符');
+                return;
+            }
+
+            // 禁用按钮防止重复提交
+            saveBtn.disabled = true;
+            saveBtn.textContent = '保存中...';
+
+            // 准备数据
+            var profileData = {
+                username: newName,
+                bio: newBio || '探索科学的奇妙世界。'
+            };
+
+            // 发送到服务器
+            fetch('../api/update_profile.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(profileData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 更新页面显示
+                    document.getElementById('profile-name').textContent = data.user.username;
+                    document.getElementById('profile-bio').textContent = '"' + (data.user.bio || '探索科学的奇妙世界。') + '"';
+                    document.getElementById('username-display').textContent = data.user.username;
+
+                    // 隐藏编辑表单，显示资料视图
+                    document.getElementById('profile-edit-form').classList.add('hidden');
+                    document.getElementById('profile-view').classList.remove('hidden');
+
+                    alert('个人资料更新成功！');
+                } else {
+                    alert('更新失败: ' + (data.error || '未知错误'));
+                }
+            })
+            .catch(error => {
+                console.error('更新个人资料失败:', error);
+                alert('更新时发生错误，请稍后重试');
+            })
+            .finally(() => {
+                // 恢复按钮状态
+                saveBtn.disabled = false;
+                saveBtn.textContent = '保存更改';
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            // 直接调用退出API并跳转，不依赖响应
+            fetch('../api/logout.php', {
+                method: 'POST'
+            })
+            .then(() => {
+                // 无论API响应如何，都直接跳转到登录页
+                window.location.href = '../pages/login.html';
+            })
+            .catch(() => {
+                // 即使API失败，也跳转到登录页
+                window.location.href = '../pages/login.html';
+            });
+        }
+
+        // 全局变量存储图表实例
+        var readingStatsChart = null;
+        var activityChart = null;
+
+        // 初始化个人主页图表
+        function initProfileCharts() {
+            // 检查是否已加载Chart.js
+            if (typeof Chart === 'undefined') {
+                console.log('正在加载Chart.js...');
+                var script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                script.onload = function () {
+                    console.log('Chart.js加载完成');
+                    loadAndRenderCharts();
+                };
+                script.onerror = function() {
+                    console.error('Chart.js加载失败');
+                    renderChartsWithoutData();
+                };
+                document.head.appendChild(script);
+            } else {
+                loadAndRenderCharts();
+            }
+        }
+
+        // 从API加载数据并渲染图表
+        function loadAndRenderCharts() {
+            fetch('../api/get_reading_stats.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('阅读统计数据:', data.data);
+                        renderCharts(data.data);
+                    } else {
+                        console.error('获取阅读统计失败:', data.error);
+                        renderCharts(null); // 使用默认数据
+                    }
+                })
+                .catch(error => {
+                    console.error('获取阅读统计失败:', error);
+                    renderCharts(null); // 使用默认数据
+                });
+        }
+
+        // 渲染图表（无数据时的备用方案）
+        function renderChartsWithoutData() {
+            var statsCtx = document.getElementById('reading-stats-chart');
+            if (statsCtx) {
+                statsCtx.getContext('2d').fillText('图表加载失败', 50, 50);
+            }
+            var activityCtx = document.getElementById('activity-chart');
+            if (activityCtx) {
+                activityCtx.getContext('2d').fillText('图表加载失败', 50, 50);
+            }
+        }
+
+        function renderCharts(statsData) {
+            // 确保Chart.js已加载
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js未加载');
+                return;
+            }
+
+            // 销毁现有图表实例
+            if (readingStatsChart) {
+                readingStatsChart.destroy();
+                readingStatsChart = null;
+            }
+            if (activityChart) {
+                activityChart.destroy();
+                activityChart = null;
+            }
+
+            // 准备阅读统计数据
+            var categoryLabels = [];
+            var categoryData = [];
+            var categoryColors = ['#00f0ff', '#0066ff', '#00c8ff', '#0099ff', '#0066cc', '#003366', '#66ccff', '#3399ff'];
+            
+            if (statsData && statsData.category_stats && statsData.category_stats.length > 0) {
+                // 使用真实数据
+                statsData.category_stats.forEach(function(item, index) {
+                    categoryLabels.push(item.category);
+                    categoryData.push(item.count);
+                });
+                
+                // 如果没有足够的颜色，重复使用
+                while (categoryColors.length < categoryLabels.length) {
+                    categoryColors = categoryColors.concat(categoryColors);
+                }
+            } else {
+                // 使用默认数据
+                categoryLabels = ['暂无阅读记录'];
+                categoryData = [1];
+                categoryColors = ['#666666'];
+            }
+
+            // 阅读统计图表
+            var statsCtx = document.getElementById('reading-stats-chart');
+            if (statsCtx) {
+                readingStatsChart = new Chart(statsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            data: categoryData,
+                            backgroundColor: categoryColors.slice(0, categoryLabels.length),
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#e0f7ff',
+                                    padding: 15,
+                                    boxWidth: 12
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: '阅读兴趣分布',
+                                color: '#e0f7ff',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+            // 活跃度图表
+            var activityCtx = document.getElementById('activity-chart');
+            if (activityCtx) {
+                // 准备活跃度数据
+                const activityLabels = [];
+                const activityData = [];
+                
+                // 如果有活跃度统计数据
+                if (statsData && statsData.activity_stats && statsData.activity_stats.length > 0) {
+                    statsData.activity_stats.forEach(item => {
+                        activityLabels.push(item.date_label);
+                        activityData.push(parseInt(item.view_count));
+                    });
+                } else {
+                    // 默认显示最近7天，数据为0
+                    const today = new Date();
+                    for (let i = 6; i >= 0; i--) {
+                        const date = new Date(today);
+                        date.setDate(today.getDate() - i);
+                        activityLabels.push(date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' }));
+                        activityData.push(0);
+                    }
+                }
+                
+                activityChart = new Chart(activityCtx, {
+                    type: 'line',
+                    data: {
+                        labels: activityLabels,
+                        datasets: [{
+                            label: '阅读文章数',
+                            data: activityData,
+                            borderColor: '#00f0ff',
+                            backgroundColor: 'rgba(0, 240, 255, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#00f0ff',
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                },
+                                ticks: {
+                                    color: '#a0a0a0'
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.05)'
+                                },
+                                ticks: {
+                                    color: '#a0a0a0'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 创建粒子背景效果
+        function createParticleBackground() {
+            var canvas = document.createElement('canvas');
+            var ctx = canvas.getContext('2d');
+            var particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            var particleContainer = document.getElementById('particles-js');
+            particleContainer.appendChild(canvas);
+            canvas.style.position = 'absolute';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.zIndex = '0';
+
+            var Particle = function () {
+                function Particle() {
+                    _classCallCheck(this, Particle);
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 3 + 1;
+                    this.speedX = Math.random() * 0.5 - 0.25;
+                    this.speedY = Math.random() * 0.5 - 0.25;
+                    this.color = Math.random() > 0.5 ? '#00f0ff' : '#0066ff';
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                }
+                _createClass(Particle, [{
+                    key: "update",
+                    value: function update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        if (this.x < 0) this.x = canvas.width;
+                        if (this.x > canvas.width) this.x = 0;
+                        if (this.y < 0) this.y = canvas.height;
+                        if (this.y > canvas.height) this.y = 0;
+                    }
+                }, {
+                    key: "draw",
+                    value: function draw() {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fillStyle = "".concat(this.color).concat(Math.floor(this.alpha * 255).toString(16).padStart(2, '0'));
+                        ctx.fill();
+                    }
+                }]);
+                return Particle;
+            }();
+
+            function init() {
+                particles.length = 0;
+                var particleCount = Math.floor(canvas.width * canvas.height / 15000);
+                for (var i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function connectParticles() {
+                var threshold = 150;
+                for (var a = 0; a < particles.length; a++) {
+                    for (var b = a; b < particles.length; b++) {
+                        var dx = particles[a].x - particles[b].x;
+                        var dy = particles[a].y - particles[b].y;
+                        var distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < threshold) {
+                            var opacity = 1 - distance / threshold;
+                            ctx.beginPath();
+                            ctx.strokeStyle = "rgba(0, 240, 255, ".concat(opacity * 0.2, ")");
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+                connectParticles();
+                requestAnimationFrame(animate);
+            }
+
+            init();
+            animate();
+            window.addEventListener('resize', init);
+        }
+    </script>
+</body>
+</html>

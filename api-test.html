@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API调试测试工具 - SciencedAIly</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #0a0e17;
+            color: #ffffff;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00f0ff;
+        }
+        .test-btn {
+            padding: 12px 24px;
+            margin: 8px;
+            background: linear-gradient(135deg, #00f0ff, #0066ff);
+            color: #0a0e17;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .test-btn:hover {
+            background: linear-gradient(135deg, #0066ff, #00f0ff);
+            transform: translateY(-2px);
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .success {
+            background: rgba(81, 207, 102, 0.2);
+            border: 1px solid #51cf66;
+            color: #51cf66;
+        }
+        .error {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+        .info {
+            background: rgba(0, 240, 255, 0.2);
+            border: 1px solid #00f0ff;
+            color: #00f0ff;
+        }
+        h1, h2 {
+            color: #00f0ff;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-right: 10px;
+        }
+        .status.loading { background: #ffc107; color: #000; }
+        .status.success { background: #51cf66; color: #fff; }
+        .status.failed { background: #ff6b6b; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>API测试页面</h1>
+        
+        <h3>测试文章详情API</h3>
+        <button class="test-btn" onclick="testAPI('api/api.php?action=article_detail&id=1')">
+            测试统一API (ID=1)
+        </button>
+        <button class="test-btn" onclick="testAPI('api/api.php?action=article_detail&id=2')">
+            测试统一API (ID=2)
+        </button>
+        <button class="test-btn" onclick="testAPI('api/api.php?action=articles&type=hot&limit=3')">
+            测试文章列表API
+        </button>
+        
+        <h3>测试数据库连接</h3>
+        <button class="test-btn" onclick="testDatabaseConnection()">
+            测试数据库连接
+        </button>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function testAPI(url) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = '测试中...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch(url);
+                const text = await response.text();
+                
+                // 尝试解析为JSON
+                try {
+                    const data = JSON.parse(text);
+                    resultDiv.textContent = `成功！\n\nURL: ${url}\nStatus: ${response.status}\n\n响应数据:\n${JSON.stringify(data, null, 2)}`;
+                    resultDiv.className = 'result success';
+                } catch (jsonError) {
+                    resultDiv.textContent = `JSON解析失败！\n\nURL: ${url}\nStatus: ${response.status}\n\n原始响应:\n${text}\n\nJSON错误: ${jsonError.message}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `请求失败！\n\nURL: ${url}\n错误: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        async function testDatabaseConnection() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = '测试数据库连接...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('api/test_connections.php');
+                const text = await response.text();
+                
+                try {
+                    const data = JSON.parse(text);
+                    resultDiv.textContent = `数据库连接测试结果:\n\n${JSON.stringify(data, null, 2)}`;
+                    resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                } catch (jsonError) {
+                    resultDiv.textContent = `数据库测试响应解析失败:\n\n${text}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `数据库测试请求失败: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+    </script>
+</body>
+</html>

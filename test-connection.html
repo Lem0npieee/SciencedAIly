@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciencedAIly - 连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e17;
+            color: white;
+            padding: 20px;
+        }
+        .test-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #00f0ff;
+        }
+        .success { border-left-color: #00ff00; }
+        .error { border-left-color: #ff0000; }
+        button {
+            background: #00f0ff;
+            color: #0a0e17;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        #results {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>SciencedAIly 前后端连接测试</h1>
+    
+    <h2>API连接测试</h2>
+    <button onclick="testDatabaseConnection()">测试数据库连接</button>
+    <button onclick="testCheckLogin()">测试登录检查</button>
+    <button onclick="testGetCategories()">测试获取分类</button>
+    <button onclick="testGetArticles()">测试获取文章</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(message, isSuccess = true) {
+            const resultsDiv = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-item ${isSuccess ? 'success' : 'error'}`;
+            div.innerHTML = `<strong>${isSuccess ? '✓' : '✗'}</strong> ${message}`;
+            resultsDiv.appendChild(div);
+        }
+
+        async function testDatabaseConnection() {
+            try {
+                const response = await fetch('api/test_connections.php');
+                const text = await response.text();
+                
+                console.log('原始响应:', text); // 调试用
+                
+                // 检查是否为空响应
+                if (!text.trim()) {
+                    addResult('数据库连接测试失败: API返回空响应', false);
+                    return;
+                }
+                
+                // 尝试解析JSON
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseError) {
+                    addResult(`JSON解析错误: ${parseError.message}\n原始响应: ${text}`, false);
+                    return;
+                }
+                
+                if (response.ok && data.success) {
+                    let message = '数据库连接测试成功!\n';
+                    Object.entries(data.connections).forEach(([db, info]) => {
+                        message += `${db}: ${info.status}`;
+                        if (info.article_count !== undefined) message += ` (${info.article_count} 篇文章)`;
+                        if (info.category_count !== undefined) message += ` (${info.category_count} 个分类)`;
+                        if (info.user_count !== undefined) message += ` (${info.user_count} 个用户)`;
+                        message += '\n';
+                    });
+                    addResult(message, true);
+                } else {
+                    let errorMsg = '数据库连接测试失败\n';
+                    if (data.errors && data.errors.length > 0) {
+                        errorMsg += '错误信息:\n' + data.errors.join('\n');
+                    }
+                    addResult(errorMsg, false);
+                }
+            } catch (error) {
+                addResult('数据库连接测试异常: ' + error.message, false);
+            }
+        }
+
+        async function testCheckLogin() {
+            try {
+                const response = await fetch('api/check_login.php');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const status = data.logged_in ? '已登录 (用户: ' + data.username + ')' : '未登录';
+                    addResult('登录状态检查成功: ' + status, true);
+                } else {
+                    addResult('登录状态检查失败', false);
+                }
+            } catch (error) {
+                addResult('登录状态检查异常: ' + error.message, false);
+            }
+        }
+
+        async function testGetCategories() {
+            try {
+                const response = await fetch('api/get_categories.php');
+                const data = await response.json();
+                
+                if (response.ok && Array.isArray(data)) {
+                    addResult(`分类获取成功: 找到 ${data.length} 个分类`, true);
+                    if (data.length > 0) {
+                        addResult('分类示例: ' + data.map(c => c.name).join(', '), true);
+                    }
+                } else {
+                    addResult('分类获取失败: ' + (data.error || '数据格式错误'), false);
+                }
+            } catch (error) {
+                addResult('分类获取异常: ' + error.message, false);
+            }
+        }
+
+        async function testGetArticles() {
+            try {
+                const response = await fetch('api/get_articles.php');
+                const data = await response.json();
+                
+                if (response.ok && data.articles) {
+                    addResult(`文章获取成功: 找到 ${data.articles.length} 篇文章`, true);
+                    if (data.articles.length > 0) {
+                        addResult('文章示例: ' + data.articles[0].title, true);
+                    }
+                } else {
+                    addResult('文章获取失败: ' + (data.error || '数据格式错误'), false);
+                }
+            } catch (error) {
+                addResult('文章获取异常: ' + error.message, false);
+            }
+        }
+
+        // 页面加载时自动运行所有测试
+        window.addEventListener('DOMContentLoaded', function() {
+            addResult('开始进行前后端连接测试...', true);
+            
+            setTimeout(() => testDatabaseConnection(), 100);
+            setTimeout(() => testCheckLogin(), 500);
+            setTimeout(() => testGetCategories(), 1000);
+            setTimeout(() => testGetArticles(), 1500);
+        });
+    </script>
+</body>
+</html>

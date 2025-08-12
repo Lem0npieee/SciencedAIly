@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0a0e17; color: white; padding: 20px; }
+        .test-item { background: rgba(255, 255, 255, 0.1); padding: 15px; margin: 10px 0; border-radius: 5px; }
+        button { background: #00f0ff; color: #0a0e17; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .success { border-left: 4px solid #00ff00; }
+        .error { border-left: 4px solid #ff0000; }
+    </style>
+</head>
+<body>
+    <h1>用户登录测试</h1>
+    
+    <div class="test-item">
+        <h3>测试登录</h3>
+        <button onclick="testLogin()">创建测试用户并登录</button>
+        <button onclick="checkLoginStatus()">检查当前登录状态</button>
+        <button onclick="testLogout()">退出登录</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        function addResult(message, isSuccess = true) {
+            const resultsDiv = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-item ${isSuccess ? 'success' : 'error'}`;
+            div.innerHTML = `<strong>${isSuccess ? '✓' : '✗'}</strong> ${message}`;
+            resultsDiv.appendChild(div);
+        }
+
+        async function testLogin() {
+            try {
+                // 先尝试创建一个测试用户
+                const registerResponse = await fetch('api/register_process.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'testuser',
+                        email: 'test@example.com',
+                        password: '123456'
+                    })
+                });
+                
+                const registerData = await registerResponse.json();
+                console.log('注册结果:', registerData);
+                
+                // 然后尝试登录
+                const loginResponse = await fetch('api/login_process.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'testuser',
+                        password: '123456'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                console.log('登录结果:', loginData);
+                
+                if (loginData.success) {
+                    addResult('登录成功: ' + loginData.message, true);
+                } else {
+                    addResult('登录失败: ' + loginData.message, false);
+                }
+            } catch (error) {
+                addResult('登录测试异常: ' + error.message, false);
+            }
+        }
+
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('api/check_login.php');
+                const data = await response.json();
+                
+                if (data.logged_in) {
+                    addResult(`当前已登录: 用户名=${data.username}, 邮箱=${data.email}`, true);
+                } else {
+                    addResult('当前未登录', false);
+                }
+            } catch (error) {
+                addResult('检查登录状态异常: ' + error.message, false);
+            }
+        }
+
+        async function testLogout() {
+            try {
+                const response = await fetch('api/logout.php', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    addResult('退出登录成功', true);
+                } else {
+                    addResult('退出登录失败: ' + data.message, false);
+                }
+            } catch (error) {
+                addResult('退出登录异常: ' + error.message, false);
+            }
+        }
+
+        // 页面加载时检查登录状态
+        window.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+        });
+    </script>
+</body>
+</html>

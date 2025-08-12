@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统状态检查 - SciencedAIly</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #4f46e5;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .status-item {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+        }
+        .status-success {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .status-error {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .status-loading {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+        button {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+        pre {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 SciencedAIly 系统状态检查</h1>
+        
+        <div>
+            <button onclick="checkDatabases()">检查数据库连接</button>
+            <button onclick="checkFiles()">检查文件结构</button>
+            <button onclick="testAPIs()">测试API接口</button>
+            <button onclick="clearCache()">清除缓存</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function checkDatabases() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="status-item status-loading">🔄 正在检查数据库连接...</div>';
+            
+            try {
+                const response = await fetch('api/test_connections.php');
+                const data = await response.json();
+                
+                let html = '<h3>📊 数据库连接状态</h3>';
+                
+                for (const [dbName, result] of Object.entries(data)) {
+                    const statusClass = result.status === 'success' ? 'status-success' : 'status-error';
+                    const icon = result.status === 'success' ? '✅' : '❌';
+                    html += `
+                        <div class="status-item ${statusClass}">
+                            ${icon} <strong>${dbName}</strong>: ${result.message}
+                        </div>
+                    `;
+                }
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="status-item status-error">
+                        ❌ 检查失败: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testAPIs() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<div class="status-item status-loading">🔄 正在测试API接口...</div>';
+            
+            const apis = [
+                { name: '分类接口', url: 'api/get_categories.php' },
+                { name: '文章接口', url: 'api/get_articles.php?type=hot&limit=3' },
+                { name: '统计接口', url: 'api/get_statistics.php' },
+                { name: '搜索接口', url: 'api/search_articles.php?q=test' }
+            ];
+            
+            let html = '<h3>🔌 API接口测试</h3>';
+            
+            for (const api of apis) {
+                try {
+                    const response = await fetch(api.url);
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        html += `
+                            <div class="status-item status-success">
+                                ✅ <strong>${api.name}</strong>: 正常
+                                <pre>${JSON.stringify(data, null, 2).substring(0, 200)}...</pre>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="status-item status-error">
+                                ❌ <strong>${api.name}</strong>: HTTP ${response.status}
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    html += `
+                        <div class="status-item status-error">
+                            ❌ <strong>${api.name}</strong>: ${error.message}
+                        </div>
+                    `;
+                }
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function checkFiles() {
+            const resultsDiv = document.getElementById('results');
+            
+            const requiredFiles = [
+                'index.html',
+                'assets/css/style.css',
+                'assets/js/main.js',
+                'config/database.php',
+                'api/login_process.php',
+                'pages/login.html'
+            ];
+            
+            let html = '<h3>📁 文件结构检查</h3>';
+            
+            requiredFiles.forEach(file => {
+                // 简单的文件存在性检查（通过尝试获取）
+                fetch(file, { method: 'HEAD' })
+                    .then(response => {
+                        const statusClass = response.ok ? 'status-success' : 'status-error';
+                        const icon = response.ok ? '✅' : '❌';
+                        html += `
+                            <div class="status-item ${statusClass}">
+                                ${icon} <strong>${file}</strong>: ${response.ok ? '存在' : '缺失'}
+                            </div>
+                        `;
+                        resultsDiv.innerHTML = html;
+                    })
+                    .catch(() => {
+                        html += `
+                            <div class="status-item status-error">
+                                ❌ <strong>${file}</strong>: 无法访问
+                            </div>
+                        `;
+                        resultsDiv.innerHTML = html;
+                    });
+            });
+        }
+        
+        function clearCache() {
+            if ('caches' in window) {
+                caches.keys().then(function(names) {
+                    for (let name of names)
+                        caches.delete(name);
+                });
+            }
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            document.getElementById('results').innerHTML = `
+                <div class="status-item status-success">
+                    ✅ 缓存已清除，请刷新页面
+                </div>
+            `;
+        }
+        
+        // 页面加载时自动检查数据库
+        window.addEventListener('load', checkDatabases);
+    </script>
+</body>
+</html>

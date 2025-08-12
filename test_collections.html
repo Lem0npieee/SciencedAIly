@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试收藏API</title>
+</head>
+<body>
+    <h1>测试收藏文章API</h1>
+    <button onclick="testAPI()">测试API</button>
+    <div id="result"></div>
+
+    <script>
+        function testAPI() {
+            fetch('../api/get_user_collections.php')
+                .then(response => {
+                    console.log('响应状态:', response.status);
+                    console.log('响应头:', response.headers);
+                    return response.text(); // 先获取文本，而不是JSON
+                })
+                .then(text => {
+                    console.log('原始响应:', text);
+                    document.getElementById('result').innerHTML = '<pre>' + text + '</pre>';
+                    
+                    // 尝试解析为JSON
+                    try {
+                        const data = JSON.parse(text);
+                        console.log('解析后的JSON:', data);
+                    } catch (e) {
+                        console.error('JSON解析失败:', e);
+                    }
+                })
+                .catch(error => {
+                    console.error('请求失败:', error);
+                    document.getElementById('result').innerHTML = '请求失败: ' + error.message;
+                });
+        }
+    </script>
+</body>
+</html>

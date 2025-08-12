@@ -1,0 +1,883 @@
+    <!-- 个人主页 (默认隐藏) -->
+    <div class="hidden min-h-screen" id="profile-page">
+      <!-- 导航栏 -->
+      <header class="sticky top-0 z-50 glass">
+        <div class="container mx-auto px-4">
+          <div class="flex items-center justify-between h-16">
+            <!-- Logo和返回按钮 -->
+            <div class="flex items-center space-x-4">
+              <button
+                class="text-primary hover:text-primary/80 transition-colors"
+                id="back-from-profile"
+              >
+                <i class="fas fa-arrow-left"> </i>
+              </button>
+              <div class="flex items-center space-x-2">
+                <div
+                  class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-brain text-primary"> </i>
+                </div>
+                <span class="text-sm font-bold text-white"> SciencedAIly </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- 个人主页内容 -->
+      <main class="container mx-auto px-4 py-8">
+        <!-- 个人资料头部 -->
+        <div class="glass rounded-2xl p-6 md:p-8 mb-8">
+          <div
+            class="flex flex-col md:flex-row items-center md:items-start gap-6"
+          >
+            <!-- 头像区域 -->
+            <div class="relative">
+              <div
+                class="inline-block p-1 bg-gradient-to-r from-primary to-primary/50 rounded-full"
+              >
+                <div
+                  class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-darker flex items-center justify-center overflow-hidden"
+                >
+                  <img
+                    id="profile-avatar"
+                    alt="用户头像"
+                    class="w-full h-full object-cover"
+                    src="https://design.gemcoder.com/staticResource/echoAiSystemImages/22d0acb70527c91018c1b74febd92227.png"
+                  />
+                </div>
+              </div>
+              <button
+                id="edit-avatar-btn"
+                class="absolute bottom-0 right-0 bg-primary rounded-full p-2 shadow-lg hover:bg-primary/90 transition-colors"
+              >
+                <i class="fas fa-camera text-darker"> </i>
+              </button>
+              <input
+                id="avatar-input"
+                type="file"
+                accept="image/*"
+                class="hidden"
+              />
+            </div>
+            <!-- 用户信息 -->
+            <div class="flex-1 text-center md:text-left">
+              <div class="flex flex-col md:flex-row md:items-center gap-4 mb-2">
+                <h1
+                  id="profile-name"
+                  class="text-2xl md:text-3xl font-bold text-white"
+                >
+                  用户名
+                </h1>
+                <button
+                  id="edit-profile-btn"
+                  class="px-4 py-2 border border-primary/30 rounded-lg hover:bg-primary/10 transition-colors inline-flex items-center text-sm"
+                >
+                  <i class="fas fa-user-edit mr-2 text-primary"> </i>
+                  编辑资料
+                </button>
+              </div>
+              <p
+                id="profile-bio"
+                class="text-gray-300 mb-6 max-w-2xl mx-auto md:mx-0"
+              >
+                探索科学的奇妙世界，分享前沿科技动态与深度科普知识。
+              </p>
+              <!-- 统计数据 -->
+              <div class="grid grid-cols-3 gap-4 max-w-md mx-auto md:mx-0">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-white">42</div>
+                  <div class="text-sm text-gray-400">收藏文章</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-white">18</div>
+                  <div class="text-sm text-gray-400">发表评论</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-white">328</div>
+                  <div class="text-sm text-gray-400">获得点赞</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 资料编辑表单 (默认隐藏) -->
+        <div
+          id="profile-edit-form"
+          class="glass rounded-2xl p-6 md:p-8 mb-8 hidden"
+        >
+          <h2 class="text-xl font-bold mb-6 flex items-center">
+            <span class="text-primary mr-2">
+              <i class="fas fa-user-edit"> </i>
+            </span>
+            编辑个人资料
+          </h2>
+          <div class="space-y-6">
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-300 mb-1"
+                for="edit-name"
+              >
+                用户名
+              </label>
+              <input
+                id="edit-name"
+                class="w-full px-4 py-3 bg-darker border border-primary/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+                type="text"
+                value="用户名"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-300 mb-1"
+                for="edit-bio"
+              >
+                个人简介
+              </label>
+              <textarea
+                id="edit-bio"
+                rows="3"
+                class="w-full px-4 py-3 bg-darker border border-primary/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
+              >
+        探索科学的奇妙世界，分享前沿科技动态与深度科普知识。
+    </textarea
+              >
+            </div>
+            <div
+              class="flex justify-end space-x-4 pt-4 border-t border-gray-800"
+            >
+              <button
+                id="cancel-edit-btn"
+                class="px-6 py-2 border border-gray-700 rounded-lg hover:bg-gray-800 transition-colors"
+              >
+                取消
+              </button>
+              <button
+                id="save-profile-btn"
+                class="px-6 py-2 bg-primary text-darker font-semibold rounded-lg btn-glow hover:bg-primary/90 transition-colors"
+              >
+                保存更改
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- 内容区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- 左侧：阅读统计 -->
+          <div class="lg:col-span-1 space-y-8">
+            <div class="glass rounded-2xl p-6">
+              <h2 class="text-xl font-bold mb-6 flex items-center">
+                <span class="text-primary mr-2">
+                  <i class="fas fa-chart-pie"> </i>
+                </span>
+                阅读统计
+              </h2>
+              <div class="h-64">
+                <canvas id="reading-stats-chart"> </canvas>
+              </div>
+            </div>
+            <div class="glass rounded-2xl p-6">
+              <h2 class="text-xl font-bold mb-6 flex items-center">
+                <span class="text-primary mr-2">
+                  <i class="fas fa-fire"> </i>
+                </span>
+                阅读活跃度
+              </h2>
+              <div class="h-40">
+                <canvas id="activity-chart"> </canvas>
+              </div>
+            </div>
+          </div>
+          <!-- 右侧：收藏和历史 -->
+          <div class="lg:col-span-2 space-y-8">
+            <!-- 收藏文章 -->
+            <div class="glass rounded-2xl overflow-hidden">
+              <div class="p-6 border-b border-gray-800">
+                <h2 class="text-xl font-bold flex items-center">
+                  <span class="text-primary mr-2">
+                    <i class="fas fa-bookmark"> </i>
+                  </span>
+                  收藏文章
+                </h2>
+              </div>
+              <div class="divide-y divide-gray-800">
+                <!-- 收藏文章1 -->
+                <div class="p-6 hover:bg-darker/50 transition-colors">
+                  <div class="flex flex-col md:flex-row gap-4">
+                    <img
+                      alt="文章图片"
+                      class="w-full md:w-40 h-32 object-cover rounded-lg"
+                      src="https://design.gemcoder.com/staticResource/echoAiSystemImages/a5eba3614a977a995d60da80447079d3.png"
+                    />
+                    <div class="flex-1">
+                      <div class="flex items-center mb-2">
+                        <span
+                          class="inline-block px-2 py-1 bg-primary/20 text-primary text-xs font-semibold rounded-full"
+                        >
+                          计算机
+                        </span>
+                      </div>
+                      <h3
+                        class="font-bold text-white mb-2 hover:text-primary transition-colors line-clamp-2"
+                      >
+                        量子计算突破：新型拓扑量子比特实现量子相干时间延长10倍
+                      </h3>
+                      <div class="flex items-center text-gray-400 text-sm">
+                        <span>
+                          <i class="far fa-calendar-alt mr-1"> </i>
+                          2023-11-14
+                        </span>
+                        <span class="mx-3"> • </span>
+                        <button
+                          class="text-gray-400 hover:text-red-500 transition-colors"
+                        >
+                          <i class="fas fa-trash-alt mr-1"> </i>
+                          取消收藏
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 收藏文章2 -->
+                <div class="p-6 hover:bg-darker/50 transition-colors">
+                  <div class="flex flex-col md:flex-row gap-4">
+                    <img
+                      alt="文章图片"
+                      class="w-full md:w-40 h-32 object-cover rounded-lg"
+                      src="https://design.gemcoder.com/staticResource/echoAiSystemImages/39ba4c9b5dd00b9390c2605af188cb50.png"
+                    />
+                    <div class="flex-1">
+                      <div class="flex items-center mb-2">
+                        <span
+                          class="inline-block px-2 py-1 bg-primary/20 text-primary text-xs font-semibold rounded-full"
+                        >
+                          神经科学
+                        </span>
+                      </div>
+                      <h3
+                        class="font-bold text-white mb-2 hover:text-primary transition-colors line-clamp-2"
+                      >
+                        大脑记忆形成新机制：研究揭示海马体神经突触修剪的精确过程
+                      </h3>
+                      <div class="flex items-center text-gray-400 text-sm">
+                        <span>
+                          <i class="far fa-calendar-alt mr-1"> </i>
+                          2023-11-12
+                        </span>
+                        <span class="mx-3"> • </span>
+                        <button
+                          class="text-gray-400 hover:text-red-500 transition-colors"
+                        >
+                          <i class="fas fa-trash-alt mr-1"> </i>
+                          取消收藏
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 收藏文章3 -->
+                <div class="p-6 hover:bg-darker/50 transition-colors">
+                  <div class="flex flex-col md:flex-row gap-4">
+                    <img
+                      alt="文章图片"
+                      class="w-full md:w-40 h-32 object-cover rounded-lg"
+                      src="https://design.gemcoder.com/staticResource/echoAiSystemImages/e4cde23e35d3e81f8aa45c573ac3cbc0.png"
+                    />
+                    <div class="flex-1">
+                      <div class="flex items-center mb-2">
+                        <span
+                          class="inline-block px-2 py-1 bg-primary/20 text-primary text-xs font-semibold rounded-full"
+                        >
+                          生物
+                        </span>
+                      </div>
+                      <h3
+                        class="font-bold text-white mb-2 hover:text-primary transition-colors line-clamp-2"
+                      >
+                        CRISPR技术新进展：碱基编辑器实现精准DNA修复，副作用降低90%
+                      </h3>
+                      <div class="flex items-center text-gray-400 text-sm">
+                        <span>
+                          <i class="far fa-calendar-alt mr-1"> </i>
+                          2023-11-10
+                        </span>
+                        <span class="mx-3"> • </span>
+                        <button
+                          class="text-gray-400 hover:text-red-500 transition-colors"
+                        >
+                          <i class="fas fa-trash-alt mr-1"> </i>
+                          取消收藏
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 text-center border-t border-gray-800">
+                <button
+                  class="text-primary hover:text-primary/80 transition-colors text-sm"
+                >
+                  查看全部收藏
+                  <i class="fas fa-chevron-right ml-1 text-xs"> </i>
+                </button>
+              </div>
+            </div>
+            <!-- 阅读历史 -->
+            <div class="glass rounded-2xl overflow-hidden">
+              <div class="p-6 border-b border-gray-800">
+                <h2 class="text-xl font-bold flex items-center">
+                  <span class="text-primary mr-2">
+                    <i class="fas fa-history"> </i>
+                  </span>
+                  阅读历史
+                </h2>
+              </div>
+              <div class="divide-y divide-gray-800">
+                <!-- 历史文章1 -->
+                <div class="p-4 hover:bg-darker/50 transition-colors">
+                  <div class="flex items-start gap-3">
+                    <img
+                      alt="文章缩略图"
+                      class="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                      src="https://design.gemcoder.com/staticResource/echoAiSystemImages/a6dab01a971ee2c62b8173f210e9b6b1.png"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <h3
+                        class="font-medium text-white mb-1 hover:text-primary transition-colors line-clamp-2"
+                      >
+                        全球气候变化模型更新：新数据揭示北极冰盖融化速度超出预期
+                      </h3>
+                      <div class="flex items-center text-gray-400 text-xs">
+                        <span>
+                          <i class="far fa-calendar-alt mr-1"> </i>
+                          今天 14:30
+                        </span>
+                        <span class="mx-2"> • </span>
+                        <span> 环境科学 </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 历史文章2 -->
+                <div class="p-4 hover:bg-darker/50 transition-colors">
+                  <div class="flex items-start gap-3">
+                    <img
+                      alt="文章缩略图"
+                      class="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                      src="https://design.gemcoder.com/staticResource/echoAiSystemImages/632f79be47e331c115b47e3638c1466a.png"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <h3
+                        class="font-medium text-white mb-1 hover:text-primary transition-colors line-clamp-2"
+                      >
+                        黑洞合并事件的最新观测结果与广义相对论验证
+                      </h3>
+                      <div class="flex items-center text-gray-400 text-xs">
+                        <span>
+                          <i class="far fa-calendar-alt mr-1"> </i>
+                          昨天 09:15
+                        </span>
+                        <span class="mx-2"> • </span>
+                        <span> 物理学 </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 历史文章3 -->
+                <div class="p-4 hover:bg-darker/50 transition-colors">
+                  <div class="flex items-start gap-3">
+                    <img
+                      alt="文章缩略图"
+                      class="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                      src="https://design.gemcoder.com/staticResource/echoAiSystemImages/5bbd9bcd1a3edf245b6083f61acc6fb5.png"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <h3
+                        class="font-medium text-white mb-1 hover:text-primary transition-colors line-clamp-2"
+                      >
+                        新型纳米材料在高效储能设备中的应用研究
+                      </h3>
+                      <div class="flex items-center text-gray-400 text-xs">
+                        <span>
+                          <i class="far fa-calendar-alt mr-1"> </i>
+                          2023-11-12
+                        </span>
+                        <span class="mx-2"> • </span>
+                        <span> 材料科学 </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 text-center border-t border-gray-800">
+                <button
+                  class="text-primary hover:text-primary/80 transition-colors text-sm"
+                >
+                  查看全部历史
+                  <i class="fas fa-chevron-right ml-1 text-xs"> </i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <!-- 页脚 -->
+      <footer class="glass border-t border-primary/10 mt-12">
+        <div class="container mx-auto px-4 py-8">
+          <div class="text-center text-gray-400 text-sm">
+            © 2023 SciencedAIly. 保留所有权利。
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- 粒子背景效果脚本 -->
+    <script>
+      function _instanceof4(left, right) { if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) { return !!right[Symbol.hasInstance](left); } else { return left instanceof right; } }
+      function _instanceof3(left, right) {
+        if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) {
+          return !!right[Symbol.hasInstance](left);
+        } else {
+          return _instanceof4(left, right);
+        }
+      }
+      function _instanceof2(left, right) {
+        if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) {
+          return !!right[Symbol.hasInstance](left);
+        } else {
+          return _instanceof3(left, right);
+        }
+      }
+      function _instanceof(left, right) {
+        if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) {
+          return !!right[Symbol.hasInstance](left);
+        } else {
+          return _instanceof2(left, right);
+        }
+      }
+      function _typeof(o) {
+        "@babel/helpers - typeof";
+
+        return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) {
+          return typeof o;
+        } : function (o) {
+          return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+        }, _typeof(o);
+      }
+      function _classCallCheck(instance, Constructor) {
+        if (!_instanceof(instance, Constructor)) {
+          throw new TypeError("Cannot call a class as a function");
+        }
+      }
+      function _defineProperties(target, props) {
+        for (var i = 0; i < props.length; i++) {
+          var descriptor = props[i];
+          descriptor.enumerable = descriptor.enumerable || false;
+          descriptor.configurable = true;
+          if ("value" in descriptor) descriptor.writable = true;
+          Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor);
+        }
+      }
+      function _createClass(Constructor, protoProps, staticProps) {
+        if (protoProps) _defineProperties(Constructor.prototype, protoProps);
+        if (staticProps) _defineProperties(Constructor, staticProps);
+        Object.defineProperty(Constructor, "prototype", {
+          writable: false
+        });
+        return Constructor;
+      }
+      function _toPropertyKey(t) {
+        var i = _toPrimitive(t, "string");
+        return "symbol" == _typeof(i) ? i : String(i);
+      }
+      function _toPrimitive(t, r) {
+        if ("object" != _typeof(t) || !t) return t;
+        var e = t[Symbol.toPrimitive];
+        if (void 0 !== e) {
+          var i = e.call(t, r || "default");
+          if ("object" != _typeof(i)) return i;
+          throw new TypeError("@@toPrimitive must return a primitive value.");
+        }
+        return ("string" === r ? String : Number)(t);
+      }
+      // 页面加载时初始化
+      document.addEventListener('DOMContentLoaded', function () {
+        // 创建粒子背景
+        createParticleBackground();
+        // 登录/注册表单切换
+        var loginForm = document.getElementById('login-form');
+        var registerForm = document.getElementById('register-form');
+        var switchToRegister = document.getElementById('switch-to-register');
+        var switchToLogin = document.getElementById('switch-to-login');
+        switchToRegister.addEventListener('click', function () {
+          loginForm.classList.add('hidden');
+          registerForm.classList.remove('hidden');
+        });
+        switchToLogin.addEventListener('click', function () {
+          registerForm.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+        });
+        // 登录按钮事件
+        var loginBtn = document.getElementById('login-btn');
+        var loginEmail = document.getElementById('login-email');
+        var loginPassword = document.getElementById('login-password');
+        loginBtn.addEventListener('click', function () {
+          // 简单验证
+          if (!loginEmail.value || !loginPassword.value) {
+            alert('请输入邮箱和密码');
+            return;
+          }
+          // 模拟登录成功，跳转到主页
+          document.getElementById('auth-page').classList.add('hidden');
+          document.getElementById('home-page').classList.remove('hidden');
+        });
+        // 注册按钮事件
+        var registerBtn = document.getElementById('register-btn');
+        var registerUsername = document.getElementById('register-username');
+        var registerEmail = document.getElementById('register-email');
+        var registerPassword = document.getElementById('register-password');
+        registerBtn.addEventListener('click', function () {
+          // 简单验证
+          if (!registerUsername.value || !registerEmail.value || !registerPassword.value) {
+            alert('请填写所有字段');
+            return;
+          }
+          if (registerPassword.value.length < 8) {
+            alert('密码至少需要8个字符');
+            return;
+          }
+          // 模拟注册成功，切换到登录表单
+          alert('注册成功！请登录');
+          registerForm.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+          // 自动填充邮箱
+          loginEmail.value = registerEmail.value;
+          loginPassword.focus();
+        });
+        // 用户下拉菜单
+        var userMenuBtn = document.getElementById('user-menu-btn');
+        var userDropdown = document.getElementById('user-dropdown');
+        userMenuBtn.addEventListener('click', function () {
+          userDropdown.classList.toggle('hidden');
+        });
+        // 点击其他地方关闭下拉菜单
+        document.addEventListener('click', function (e) {
+          if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+          }
+        });
+        // 退出登录
+        var logoutBtn = document.getElementById('logout-btn');
+        logoutBtn.addEventListener('click', function () {
+          document.getElementById('home-page').classList.add('hidden');
+          document.getElementById('article-page').classList.add('hidden');
+          document.getElementById('profile-page').classList.add('hidden');
+          document.getElementById('auth-page').classList.remove('hidden');
+          // 重置表单
+          loginForm.classList.remove('hidden');
+          registerForm.classList.add('hidden');
+          loginEmail.value = '';
+          loginPassword.value = '';
+        });
+        // 文章卡片点击事件 - 跳转到文章阅读页
+        var articleCards = document.querySelectorAll('#home-page article, #home-page .space-y-4 a');
+        articleCards.forEach(function (card) {
+          card.addEventListener('click', function () {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('article-page').classList.remove('hidden');
+          });
+        });
+        // 返回主页按钮
+        var backToHome = document.getElementById('back-to-home');
+        backToHome.addEventListener('click', function () {
+          document.getElementById('article-page').classList.add('hidden');
+          document.getElementById('home-page').classList.remove('hidden');
+        });
+        // 从个人主页返回
+        var backFromProfile = document.getElementById('back-from-profile');
+        backFromProfile.addEventListener('click', function () {
+          document.getElementById('profile-page').classList.add('hidden');
+          document.getElementById('home-page').classList.remove('hidden');
+        });
+        // 点击用户名跳转到个人主页
+        var userNameLink = document.querySelector('#user-menu-btn span');
+        userNameLink.addEventListener('click', function (e) {
+          e.stopPropagation(); // 防止下拉菜单关闭
+          document.getElementById('home-page').classList.add('hidden');
+          document.getElementById('profile-page').classList.remove('hidden');
+          // 初始化个人主页图表
+          initProfileCharts();
+        });
+
+        // 个人主页编辑功能
+        var editProfileBtn = document.getElementById('edit-profile-btn');
+        var cancelEditBtn = document.getElementById('cancel-edit-btn');
+        var saveProfileBtn = document.getElementById('save-profile-btn');
+        var profileView = document.querySelector('#profile-page .glass.rounded-2xl.p-6.md\\:p-8.mb-8');
+        var profileEditForm = document.getElementById('profile-edit-form');
+        var profileName = document.getElementById('profile-name');
+        var profileBio = document.getElementById('profile-bio');
+        var editNameInput = document.getElementById('edit-name');
+        var editBioInput = document.getElementById('edit-bio');
+
+        // 编辑资料
+        if (editProfileBtn) {
+          editProfileBtn.addEventListener('click', function () {
+            profileView.classList.add('hidden');
+            profileEditForm.classList.remove('hidden');
+          });
+        }
+
+        // 取消编辑
+        if (cancelEditBtn) {
+          cancelEditBtn.addEventListener('click', function () {
+            profileEditForm.classList.add('hidden');
+            profileView.classList.remove('hidden');
+          });
+        }
+
+        // 保存资料
+        if (saveProfileBtn) {
+          saveProfileBtn.addEventListener('click', function () {
+            var newName = editNameInput.value.trim();
+            var newBio = editBioInput.value.trim();
+            if (newName && newBio) {
+              profileName.textContent = newName;
+              profileBio.textContent = newBio;
+              userNameLink.textContent = newName;
+              profileEditForm.classList.add('hidden');
+              profileView.classList.remove('hidden');
+
+              // 显示保存成功提示
+              alert('个人资料更新成功！');
+            } else {
+              alert('请填写所有必填字段');
+            }
+          });
+        }
+
+        // 头像上传功能
+        var editAvatarBtn = document.getElementById('edit-avatar-btn');
+        var avatarInput = document.getElementById('avatar-input');
+        var profileAvatar = document.getElementById('profile-avatar');
+        if (editAvatarBtn && avatarInput && profileAvatar) {
+          editAvatarBtn.addEventListener('click', function () {
+            avatarInput.click();
+          });
+          avatarInput.addEventListener('change', function (e) {
+            var file = e.target.files[0];
+            if (file) {
+              var reader = new FileReader();
+              reader.onload = function (event) {
+                profileAvatar.src = event.target.result;
+                alert('头像上传成功！');
+              };
+              reader.readAsDataURL(file);
+            }
+          });
+        }
+      });
+      // 初始化个人主页图表
+      function initProfileCharts() {
+        // 检查是否已加载Chart.js
+        if (typeof Chart === 'undefined') {
+          // 动态加载Chart.js
+          var script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+          script.onload = function () {
+            renderCharts();
+          };
+          document.head.appendChild(script);
+        } else {
+          renderCharts();
+        }
+        function renderCharts() {
+          // 阅读统计图表
+          var statsCtx = document.getElementById('reading-stats-chart');
+          if (statsCtx) {
+            new Chart(statsCtx, {
+              type: 'doughnut',
+              data: {
+                labels: ['物理学', '计算机', '生物学', '环境科学', '神经科学', '其他'],
+                datasets: [{
+                  data: [35, 25, 15, 10, 10, 5],
+                  backgroundColor: ['#00f0ff', '#0066ff', '#00c8ff', '#0099ff', '#0066cc', '#003366'],
+                  borderWidth: 0,
+                  hoverOffset: 4
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: {
+                    position: 'right',
+                    labels: {
+                      color: '#e0f7ff',
+                      padding: 15,
+                      boxWidth: 12
+                    }
+                  },
+                  title: {
+                    display: true,
+                    text: '阅读兴趣分布',
+                    color: '#e0f7ff',
+                    font: {
+                      size: 14
+                    }
+                  }
+                },
+                cutout: '65%'
+              }
+            });
+          }
+
+          // 活跃度图表
+          var activityCtx = document.getElementById('activity-chart');
+          if (activityCtx) {
+            new Chart(activityCtx, {
+              type: 'line',
+              data: {
+                labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                datasets: [{
+                  label: '阅读时长(分钟)',
+                  data: [45, 60, 30, 90, 75, 120, 85],
+                  borderColor: '#00f0ff',
+                  backgroundColor: 'rgba(0, 240, 255, 0.1)',
+                  tension: 0.4,
+                  fill: true,
+                  pointBackgroundColor: '#00f0ff',
+                  pointRadius: 4,
+                  pointHoverRadius: 6
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  x: {
+                    grid: {
+                      color: 'rgba(255, 255, 255, 0.05)'
+                    },
+                    ticks: {
+                      color: '#a0a0a0'
+                    }
+                  },
+                  y: {
+                    beginAtZero: true,
+                    grid: {
+                      color: 'rgba(255, 255, 255, 0.05)'
+                    },
+                    ticks: {
+                      color: '#a0a0a0'
+                    }
+                  }
+                },
+                plugins: {
+                  legend: {
+                    display: false
+                  }
+                }
+              }
+            });
+          }
+        }
+      }
+      // 创建粒子背景效果
+      function createParticleBackground() {
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+        // 设置canvas大小
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        // 将canvas添加到粒子容器
+        var particleContainer = document.getElementById('particles-js');
+        particleContainer.appendChild(canvas);
+        canvas.style.position = 'absolute';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.zIndex = '0';
+        // 粒子类
+        var Particle = /*#__PURE__*/function () {
+          function Particle() {
+            _classCallCheck(this, Particle);
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 3 + 1;
+            this.speedX = Math.random() * 0.5 - 0.25;
+            this.speedY = Math.random() * 0.5 - 0.25;
+            this.color = Math.random() > 0.5 ? '#00f0ff' : '#0066ff';
+            this.alpha = Math.random() * 0.5 + 0.1;
+          }
+          _createClass(Particle, [{
+            key: "update",
+            value: function update() {
+              this.x += this.speedX;
+              this.y += this.speedY;
+              // 边界检测
+              if (this.x < 0) this.x = canvas.width;
+              if (this.x > canvas.width) this.x = 0;
+              if (this.y < 0) this.y = canvas.height;
+              if (this.y > canvas.height) this.y = 0;
+            }
+          }, {
+            key: "draw",
+            value: function draw() {
+              ctx.beginPath();
+              ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+              ctx.fillStyle = "".concat(this.color).concat(Math.floor(this.alpha * 255).toString(16).padStart(2, '0'));
+              ctx.fill();
+            }
+          }]);
+          return Particle;
+        }(); // 创建粒子
+        function init() {
+          particles.length = 0;
+          var particleCount = Math.floor(canvas.width * canvas.height / 15000);
+          for (var i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+          }
+        }
+        // 连接粒子
+        function connectParticles() {
+          var threshold = 150;
+          for (var a = 0; a < particles.length; a++) {
+            for (var b = a; b < particles.length; b++) {
+              var dx = particles[a].x - particles[b].x;
+              var dy = particles[a].y - particles[b].y;
+              var distance = Math.sqrt(dx * dx + dy * dy);
+              if (distance < threshold) {
+                var opacity = 1 - distance / threshold;
+                ctx.beginPath();
+                ctx.strokeStyle = "rgba(0, 240, 255, ".concat(opacity * 0.2, ")");
+                ctx.lineWidth = 0.5;
+                ctx.moveTo(particles[a].x, particles[a].y);
+                ctx.lineTo(particles[b].x, particles[b].y);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        // 动画循环
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < particles.length; i++) {
+            particles[i].update();
+            particles[i].draw();
+          }
+          connectParticles();
+          requestAnimationFrame(animate);
+        }
+        // 初始化并开始动画
+        init();
+        animate();
+        // 窗口大小改变时重新创建粒子
+        window.addEventListener('resize', init);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章阅读功能演示 - SciencedAIly</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #4f46e5;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .demo-links {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .demo-link {
+            display: block;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .demo-link:hover {
+            transform: translateY(-2px);
+        }
+        
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .feature {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4f46e5;
+        }
+        
+        .feature h3 {
+            margin: 0 0 10px 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+        
+        .feature p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .setup-steps {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .setup-steps h3 {
+            color: #92400e;
+            margin-top: 0;
+        }
+        
+        .step {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .step::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #f59e0b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 文章阅读功能演示</h1>
+        
+        <div class="info-box">
+            <h2>🎯 功能概览</h2>
+            <p>我已经为你创建了完整的文章阅读界面，包含以下功能：</p>
+            
+            <div class="features">
+                <div class="feature">
+                    <h3>📄 文章展示</h3>
+                    <p>完整的文章内容显示，包括标题、摘要、正文、作者信息等</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>👍 点赞功能</h3>
+                    <p>用户可以对喜欢的文章进行点赞，支持取消点赞</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>⭐ 收藏功能</h3>
+                    <p>用户可以收藏感兴趣的文章，方便后续查看</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>💬 评论系统</h3>
+                    <p>用户可以发表评论，查看其他用户的评论</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>📤 分享功能</h3>
+                    <p>支持复制文章链接进行分享</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>📋 文章目录</h3>
+                    <p>自动生成文章目录，方便快速导航</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>📚 相关文章</h3>
+                    <p>基于分类推荐相关文章</p>
+                </div>
+                
+                <div class="feature">
+                    <h3>📱 响应式设计</h3>
+                    <p>适配手机、平板等各种设备</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="setup-steps">
+            <h3>⚠️ 使用前准备</h3>
+            <div class="step">确保数据库已经初始化（访问 setup.html 并点击"初始化所有数据库"）</div>
+            <div class="step">确保已经导入了文章数据（在 setup.html 中点击"导入文章数据"）</div>
+            <div class="step">建议先注册一个用户账号来体验点赞、收藏、评论功能</div>
+            <div class="step">从主页点击文章卡片进入阅读界面，或直接使用下方链接测试</div>
+        </div>
+        
+        <div class="demo-links">
+            <a href="index.html" class="demo-link">
+                🏠 返回主页（查看文章列表）
+            </a>
+            
+            <a href="pages/article.html?id=1" class="demo-link">
+                📖 测试文章详情页（ID=1）
+            </a>
+            
+            <a href="pages/article.html?id=2" class="demo-link">
+                📖 测试文章详情页（ID=2）
+            </a>
+            
+            <a href="setup.html" class="demo-link">
+                ⚙️ 数据库设置页面
+            </a>
+            
+            <a href="pages/register.html" class="demo-link">
+                👤 用户注册页面
+            </a>
+            
+            <a href="pages/login.html" class="demo-link">
+                � 用户登录页面
+            </a>
+        </div>
+        
+        <div class="info-box">
+            <h2>📁 已创建的文件</h2>
+            <ul>
+                <li><strong>pages/article.html</strong> - 文章阅读页面</li>
+                <li><strong>assets/css/article.css</strong> - 文章页面样式</li>
+                <li><strong>assets/js/article.js</strong> - 文章页面交互逻辑</li>
+                <li><strong>api/get_article_detail.php</strong> - 获取文章详情API</li>
+                <li><strong>api/get_user_interactions.php</strong> - 获取用户交互状态API</li>
+                <li><strong>api/get_comments.php</strong> - 获取评论列表API</li>
+                <li><strong>api/submit_comment.php</strong> - 提交评论API</li>
+                <li><strong>api/get_related_articles.php</strong> - 获取相关文章API</li>
+            </ul>
+        </div>
+        
+        <div class="info-box">
+            <h2>🔧 技术特点</h2>
+            <ul>
+                <li><strong>现代化设计</strong>：采用渐变背景、圆角、阴影等现代设计元素</li>
+                <li><strong>交互友好</strong>：hover效果、点击反馈、loading状态等</li>
+                <li><strong>性能优化</strong>：评论分页加载、图片懒加载</li>
+                <li><strong>用户体验</strong>：平滑滚动、返回顶部、操作提示</li>
+                <li><strong>数据安全</strong>：SQL注入防护、XSS防护、参数验证</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
